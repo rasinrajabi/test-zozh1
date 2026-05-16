@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ЗОЖ-квиз: проверь себя! | 4 класс</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(145deg, #c8e6df 0%, #b3d9c9 100%);
+            font-family: 'Segoe UI', 'Comic Neue', 'Comic Sans MS', 'Arial', sans-serif;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .quiz-wrapper {
+            max-width: 800px;
+            width: 100%;
+            background: #fffef7;
+            border-radius: 64px;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.25);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+        .quiz-header {
+            background: #f39c12;
+            padding: 25px 20px;
+            text-align: center;
+            color: white;
+        }
+        .quiz-header h1 {
+            font-size: 1.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .quiz-header p {
+            margin-top: 8px;
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+        .stats {
+            background: #2c5e3a;
+            color: #ffefb0;
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 25px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .progress-area {
+            background: #e9f5e1;
+            padding: 10px 25px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px solid #f1c40f;
+        }
+        .question-card {
+            padding: 25px;
+        }
+        .question-text {
+            background: #fcf3da;
+            padding: 20px;
+            border-radius: 48px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 25px;
+            text-align: center;
+            line-height: 1.3;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 25px;
+        }
+        .option {
+            background: #f0e3ca;
+            border: 2px solid #e7bc7e;
+            border-radius: 60px;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.1s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .option:hover {
+            background: #ffdead;
+            transform: scale(0.99);
+        }
+        .option.disabled, .option:active {
+            cursor: default;
+            transform: none;
+        }
+        .feedback {
+            background: #eef2f5;
+            border-radius: 40px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+            border-left: 8px solid #ffb347;
+        }
+        .next-btn {
+            background: #2c5e3a;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.1s;
+            margin-top: 5px;
+        }
+        .next-btn:active {
+            transform: scale(0.98);
+        }
+        .restart-btn {
+            background: #b5651e;
+            margin-top: 15px;
+        }
+        .result {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 20px;
+            background: #d9e8b5;
+            border-radius: 48px;
+            margin-top: 15px;
+        }
+        .footer {
+            background: #fef0cf;
+            text-align: center;
+            padding: 12px;
+            font-size: 0.7rem;
+            color: #5a4a2a;
+        }
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        @media (max-width: 550px) {
+            .question-text { font-size: 1rem; }
+            .option { padding: 8px 16px; font-size: 0.9rem; }
+            .quiz-header h1 { font-size: 1.3rem; }
+        }
+        .correct-option-highlight {
+            background: #8bc34a !important;
+            border-color: #2e7d32 !important;
+        }
+        .wrong-option-highlight {
+            background: #e6845c !important;
+            border-color: #a94442 !important;
+        }
+    </style>
+</head>
+<body>
+<div class="quiz-wrapper" id="quizApp">
+    <div class="quiz-header">
+        <h1><i class="fas fa-heartbeat"></i> ЗОЖ-квиз <i class="fas fa-apple-alt"></i></h1>
+        <p>Проверь свои знания о здоровом образе жизни, режиме, гигиене и правильном питании</p>
+    </div>
+    <div class="stats">
+        <span><i class="fas fa-star"></i> Баллы: <span id="scoreValue">0</span></span>
+        <span><i class="fas fa-question-circle"></i> Вопрос <span id="currentQ">1</span> / <span id="totalQ">15</span></span>
+    </div>
+    <div class="progress-area">
+        <span>📋 Ответь на все вопросы</span>
+        <span><i class="fas fa-smile"></i> Будь внимателен!</span>
+    </div>
+    <div class="question-card" id="questionCard">
+        <div class="question-text" id="questionText"></div>
+        <div class="options" id="optionsContainer"></div>
+        <div class="feedback" id="feedbackMsg"></div>
+        <button class="next-btn" id="nextBtn">➡ Следующий вопрос</button>
+        <button class="next-btn restart-btn" id="restartBtn">🔄 Пройти заново</button>
+    </div>
+    <div class="footer">
+        <i class="fas fa-leaf"></i> Выбери правильный вариант. После ответа появится объяснение.
+    </div>
+</div>
+
+<script>
+    // 15 вопросов (общие ЗОЖ, гигиена/режим/закаливание, здоровое питание)
+    const questions = [
+        // 1-5: общие правила ЗОЖ, режим, гигиена
+        { text: "Сколько часов в сутки рекомендуется спать младшему школьнику?", options: ["5-6 часов", "7-8 часов", "9-10 часов", "11-12 часов"], correct: 2, explanation: "Детям 7-10 лет нужно спать 9-10 часов для полноценного отдыха и роста." },
+        { text: "Как часто нужно чистить зубы, чтобы они были здоровыми?", options: ["Один раз в день", "Два раза в день", "Раз в неделю", "Только перед сном"], correct: 1, explanation: "Зубы нужно чистить утром и вечером, чтобы удалять налёт и бактерии." },
+        { text: "Что НЕ является полезной привычкой?", options: ["Гулять на свежем воздухе", "Мыть руки перед едой", "Долго сидеть за компьютером без перерыва", "Делать зарядку"], correct: 2, explanation: "Долгое сидение за экраном вредит зрению и осанке. Нужно делать перерывы каждые 20-30 минут." },
+        { text: "Что нужно делать каждое утро для бодрости и энергии?", options: ["Играть в телефон", "Смотреть телевизор", "Зарядку", "Есть много сладкого"], correct: 2, explanation: "Утренняя зарядка пробуждает организм, улучшает настроение и кровообращение." },
+        { text: "Как лучше подготовиться ко сну?", options: ["Смотреть страшные фильмы", "Играть в активные игры", "Проветрить комнату и убрать гаджеты", "Плотно поужинать"], correct: 2, explanation: "Свежий воздух и отсутствие экранов помогают быстрее заснуть и крепко спать." },
+        // 6-10: гигиена, закаливание, осанка, зрение
+        { text: "Как укрепить иммунитет с помощью закаливания?", options: ["Начать с обливания ледяной водой", "Постепенно приучать тело к прохладной воде", "Никогда не мыться холодной водой", "Пить очень горячий чай"], correct: 1, explanation: "Закаливание должно быть постепенным: обтирания, контрастный душ, воздушные ванны." },
+        { text: "Что поможет сохранить правильную осанку?", options: ["Носить рюкзак на одном плече", "Сидеть, согнувшись в три погибели", "Регулярно делать упражнения для спины", "Спать на очень мягкой кровати"], correct: 2, explanation: "Упражнения укрепляют мышцы спины. Рюкзак носи на двух лямках, спи на умеренно жёстком матрасе." },
+        { text: "Как часто нужно проветривать комнату?", options: ["Раз в неделю", "Только летом", "Несколько раз в день", "Никогда"], correct: 2, explanation: "Свежий воздух улучшает концентрацию, убивает микробов и помогает лучше спать." },
+        { text: "Что НЕ помогает сохранить хорошее зрение?", options: ["Перерыв каждые 20 минут", "Смотреть вдаль", "Читать при тусклом свете", "Гимнастика для глаз"], correct: 2, explanation: "Тусклое освещение сильно утомляет глаза. Нужно хорошее освещение." },
+        { text: "Сколько литров воды рекомендуется выпивать школьнику в день?", options: ["0,5 литра", "1–1,5 литра", "3 литра", "Сколько захочется"], correct: 1, explanation: "Организму нужно около 1–1,5 литра чистой воды в день для хорошего самочувствия." },
+        // 11-15: здоровое питание
+        { text: "Какой продукт богат кальцием и полезен для костей?", options: ["Конфеты", "Газировка", "Творог", "Чипсы"], correct: 2, explanation: "Творог, молоко, сыр содержат кальций, который укрепляет кости и зубы." },
+        { text: "Что лучше всего утоляет жажду и полезно для организма?", options: ["Газировка", "Сладкий сок в пакете", "Чистая вода", "Энергетик"], correct: 2, explanation: "Вода не содержит сахара и калорий, помогает пищеварению и работе всех органов." },
+        { text: "Какой завтрак даст энергию на всё утро?", options: ["Шоколадный батончик", "Овсяная каша с ягодами", "Пакет чипсов", "Сладкая газировка"], correct: 1, explanation: "Овсяная каша содержит сложные углеводы, которые медленно перевариваются и дарят долгое чувство сытости." },
+        { text: "Что из перечисленного НЕ является полезным перекусом?", options: ["Яблоко", "Горсть орехов", "Морковные палочки", "Чипсы"], correct: 3, explanation: "Чипсы содержат много соли, жира и вредных добавок. Лучше заменить их овощами или фруктами." },
+        { text: "Сколько порций овощей и фруктов рекомендуется съедать в день?", options: ["1 порцию", "3-4 порции", "5 порций", "Нисколько"], correct: 2, explanation: "Врачи советуют есть не менее 5 порций овощей и фруктов ежедневно (одна порция ~80 грамм)." }
+    ];
+
+    const total = questions.length;
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+    let selectedOptionIndex = null;
+
+    // DOM элементы
+    const questionText = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const feedbackMsg = document.getElementById("feedbackMsg");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const scoreSpan = document.getElementById("scoreValue");
+    const currentQSpan = document.getElementById("currentQ");
+    const totalQSpan = document.getElementById("totalQ");
+
+    totalQSpan.innerText = total;
+
+    function updateStatsUI() {
+        scoreSpan.innerText = score;
+        currentQSpan.innerText = currentIndex + 1;
+    }
+
+    function renderQuestion() {
+        if (currentIndex >= total) {
+            // Игра окончена
+            let comment = "";
+            const percent = Math.round((score / total) * 100);
+            if (score === total) comment = "🎉 Превосходно! Ты настоящий эксперт по здоровому образу жизни! Так держать! 🎉";
+            else if (score >= total - 3) comment = "🌟 Отлично! Ты очень хорошо знаешь правила здоровья. Повтори лишь пару моментов. 🌟";
+            else if (score >= total / 2) comment = "📚 Хорошо, но есть над чем поработать. Прочитай ещё раз советы и попробуй снова! 💪";
+            else comment = "🍎 Не расстраивайся! Внимательно изучи правила здорового образа жизни, и в следующий раз у тебя точно получится лучше. 😊";
+            document.getElementById("questionCard").innerHTML = `
+                <div class="question-text">🏁 Тест завершён!</div>
+                <div class="feedback" style="background:#cfe8ff;">✨ Твой результат: ${score} из ${total} (${percent}%)<br>${comment}</div>
+                <button class="next-btn restart-btn" id="finalRestartBtn">🔄 Пройти тест заново</button>
+            `;
+            const finalRestart = document.getElementById("finalRestartBtn");
+            if (finalRestart) finalRestart.addEventListener("click", () => resetQuiz());
+            return;
+        }
+
+        const q = questions[currentIndex];
+        questionText.innerText = q.text;
+        optionsContainer.innerHTML = "";
+        q.options.forEach((opt, idx) => {
+            const optionDiv = document.createElement("div");
+            optionDiv.className = "option";
+            optionDiv.innerHTML = `<span style="flex:1">${opt}</span>`;
+            optionDiv.addEventListener("click", () => handleAnswer(idx));
+            optionsContainer.appendChild(optionDiv);
+        });
+        feedbackMsg.innerHTML = "🔍 Выбери один из вариантов";
+        feedbackMsg.style.background = "#eef2f5";
+        answered = false;
+        selectedOptionIndex = null;
+        // убираем возможные блокировки
+        const allOpts = document.querySelectorAll(".option");
+        allOpts.forEach(opt => {
+            opt.classList.remove("correct-option-highlight", "wrong-option-highlight");
+            opt.style.pointerEvents = "auto";
+            opt.style.opacity = "1";
+        });
+        updateStatsUI();
+    }
+
+    function handleAnswer(selectedIdx) {
+        if (answered) return;
+        const q = questions[currentIndex];
+        const isCorrect = (selectedIdx === q.correct);
+        answered = true;
+        selectedOptionIndex = selectedIdx;
+
+        // подсветить правильный и неправильный ответы
+        const allOpts = document.querySelectorAll(".option");
+        allOpts.forEach((opt, idx) => {
+            opt.style.pointerEvents = "none";
+            if (idx === q.correct) {
+                opt.classList.add("correct-option-highlight");
+            }
+            if (idx === selectedIdx && !isCorrect) {
+                opt.classList.add("wrong-option-highlight");
+            }
+        });
+
+        if (isCorrect) {
+            score++;
+            updateStatsUI();
+            feedbackMsg.innerHTML = `✅ Верно! ${q.explanation}`;
+            feedbackMsg.style.background = "#d4edda";
+        } else {
+            const correctAns = q.options[q.correct];
+            feedbackMsg.innerHTML = `❌ Неправильно. Правильный ответ: ${correctAns}. ${q.explanation}`;
+            feedbackMsg.style.background = "#f8d7da";
+        }
+    }
+
+    function nextQuestion() {
+        if (!answered && currentIndex < total) {
+            feedbackMsg.innerHTML = "❗ Сначала ответь на текущий вопрос!";
+            feedbackMsg.style.background = "#fff3cd";
+            return;
+        }
+        if (currentIndex + 1 <= total) {
+            currentIndex++;
+            renderQuestion();
+        }
+    }
+
+    function resetQuiz() {
+        currentIndex = 0;
+        score = 0;
+        answered = false;
+        selectedOptionIndex = null;
+        updateStatsUI();
+        renderQuestion();
+    }
+
+    nextBtn.addEventListener("click", nextQuestion);
+    restartBtn.addEventListener("click", resetQuiz);
+
+    // Инициализация
+    renderQuestion();
+</script>
+</body>
+</html>
